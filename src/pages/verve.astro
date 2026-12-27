@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const chapters = [
+  {
+    id: 'verve-identity',
+    titleId: 'verve-identity-title',
+    label: 'Identity',
+    heading: 'Start with the mark.',
+    copy: 'The Verve story begins with its symbol, wordmark and green-and-gold palette.',
+    ariaLabel: 'Identity image sequence',
+    prevLabel: 'Previous identity image',
+    nextLabel: 'Next identity image',
+    slides: [
+      { src: './assets/verve/verve_logo_small.webp', w: 1920, h: 1920, alt: 'Verve — the wordmark', caption: 'The wordmark' },
+      { src: './assets/verve/verve_logo.webp', w: 1920, h: 1920, alt: 'Verve — the symbol', caption: 'The symbol' },
+      { src: './assets/verve/verve_logo_showcase_large.webp', w: 4500, h: 3000, alt: 'Verve — the identity in colour', caption: 'The identity in colour' },
+    ],
+  },
+  {
+    id: 'verve-box',
+    titleId: 'verve-box-title',
+    label: 'The unboxing',
+    heading: 'Open the box.',
+    copy: 'The reveal unfolds one layer at a time, from the patterned lid to the booklet and the contents inside.',
+    ariaLabel: 'The unboxing image sequence',
+    prevLabel: 'Previous the unboxing image',
+    nextLabel: 'Next the unboxing image',
+    slides: [
+      { src: './assets/verve/verve_large_preview.webp', w: 1920, h: 1440, alt: 'Verve — the first impression', caption: 'The first impression' },
+      { src: './assets/verve/verve_9.webp', w: 1920, h: 1920, alt: 'Verve — lift the lid', caption: 'Lift the lid' },
+      { src: './assets/verve/verve_8.webp', w: 1920, h: 1920, alt: 'Verve — a story waiting inside', caption: 'A story waiting inside' },
+      { src: './assets/verve/verve_11.webp', w: 1920, h: 1920, alt: 'Verve — the complete unboxing', caption: 'The complete unboxing' },
+    ],
+  },
+  {
+    id: 'verve-booklet',
+    titleId: 'verve-booklet-title',
+    label: 'The booklet',
+    heading: 'Turn the pages.',
+    copy: 'The booklet introduces Verve, explores yerba mate and its products, then guides the reader through preparation.',
+    ariaLabel: 'The booklet image sequence',
+    prevLabel: 'Previous the booklet image',
+    nextLabel: 'Next the booklet image',
+    slides: [
+      { src: './assets/verve/verve_13.webp', w: 1920, h: 1280, alt: 'Verve — the cover', caption: 'The cover' },
+      { src: './assets/verve/verve_7.webp', w: 1920, h: 1280, alt: 'Verve — welcome to verve', caption: 'Welcome to Verve' },
+      { src: './assets/verve/verve_12.webp', w: 1920, h: 1280, alt: 'Verve — discover yerba mate', caption: 'Discover yerba mate' },
+      { src: './assets/verve/verve4.webp', w: 1920, h: 1280, alt: 'Verve — explore the products', caption: 'Explore the products' },
+      { src: './assets/verve/verve_5.webp', w: 1920, h: 1280, alt: 'Verve — the preparation ritual', caption: 'The preparation ritual' },
+    ],
+  },
+  {
+    id: 'verve-packaging',
+    titleId: 'verve-packaging-title',
+    label: 'Packaging',
+    heading: 'Carry the identity.',
+    copy: 'The same visual language extends across the mate vessel, product packaging and everyday brand touchpoints.',
+    ariaLabel: 'Packaging image sequence',
+    prevLabel: 'Previous packaging image',
+    nextLabel: 'Next packaging image',
+    slides: [
+      { src: './assets/verve/verve.webp', w: 1520, h: 1075, alt: 'Verve — the mate vessel', caption: 'The mate vessel' },
+      { src: './assets/verve/verve_6.webp', w: 1920, h: 1920, alt: 'Verve — product packaging', caption: 'Product packaging' },
+      { src: './assets/verve/verve_15.webp', w: 1920, h: 1281, alt: 'Verve — the shopping bag', caption: 'The shopping bag' },
+      { src: './assets/verve/verve_pens_showcase.webp', w: 1920, h: 1920, alt: 'Verve — the finishing details', caption: 'The finishing details' },
+    ],
+  },
+  {
+    id: 'verve-digital',
+    titleId: 'verve-digital-title',
+    label: 'Digital',
+    heading: 'Meet Verve on screen.',
+    copy: 'The story continues online, through the website, product pages and social content.',
+    ariaLabel: 'Digital image sequence',
+    prevLabel: 'Previous digital image',
+    nextLabel: 'Next digital image',
+    slides: [
+      { src: './assets/verve/verve_showcase_desktop.webp', w: 1920, h: 1920, alt: 'Verve — the digital first impression', caption: 'The digital first impression' },
+      { src: './assets/verve/verve2.webp', w: 1920, h: 1920, alt: 'Verve — about verve', caption: 'About Verve' },
+      { src: './assets/verve/verve5.webp', w: 1920, h: 1920, alt: 'Verve — the product collection', caption: 'The product collection' },
+      { src: './assets/verve/verve_desktop_showcase.webp', w: 1920, h: 1920, alt: 'Verve — a closer look at the product', caption: 'A closer look at the product' },
+      { src: './assets/verve/verve3.webp', w: 1920, h: 1504, alt: 'Verve — social content', caption: 'Social content' },
+      { src: './assets/verve/verve_14.webp', w: 1920, h: 1741, alt: 'Verve — the social identity', caption: 'The social identity' },
+    ],
+  },
+];
+---
+<BaseLayout title="Verve | Anshum Lal">
+  <main class="container verve-page" data-page="verve" id="main-content" tabindex="-1">
+    <header class="verve-hero">
+      <div class="verve-hero-media">
+        <img class="verve-header-image project-header-image" src="./assets/img4.webp" width="1920" height="1280" alt="Verve brand identity in green and gold" fetchpriority="high" />
+      </div>
+      <div class="verve-title-row">
+        <div><h1>Verve</h1><p>Brand identity</p></div>
+        <a class="verve-back" href="./work.html">Back to Work ↗</a>
+      </div>
+    </header>
+    <div class="verve-story-intro">
+      <p>From first impression to everyday ritual.</p>
+      <nav class="verve-chapter-nav" aria-label="Verve story chapters">
+        <a href="#verve-identity">Identity</a>
+        <a href="#verve-box">The unboxing</a>
+        <a href="#verve-booklet">The booklet</a>
+        <a href="#verve-packaging">Packaging</a>
+        <a href="#verve-digital">Digital</a>
+      </nav>
+    </div>
+    <div class="verve-chapters">
+      {chapters.map((ch) => (
+        <section class="verve-chapter" id={ch.id} aria-labelledby={ch.titleId}>
+          <div class="verve-chapter-panel">
+            <header class="verve-chapter-header">
+              <div><p class="verve-chapter-label">{ch.label}</p><h2 id={ch.titleId}>{ch.heading}</h2></div>
+              <p class="verve-chapter-copy">{ch.copy}</p>
+            </header>
+            <div class="verve-horizontal" tabindex="0" role="region" aria-label={ch.ariaLabel} data-lenis-prevent>
+              <div class="verve-track">
+                {ch.slides.map((slide) => (
+                  <figure class="verve-slide">
+                    <div class="verve-slide-media">
+                      <img src={slide.src} width={slide.w} height={slide.h} alt={slide.alt} loading="lazy" decoding="async" />
+                    </div>
+                    <figcaption>{slide.caption}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+            <footer class="verve-chapter-controls">
+              <p class="verve-scroll-hint"><span class="verve-scroll-desktop">Scroll to explore</span><span class="verve-scroll-touch">Swipe to explore</span></p>
+              <div class="verve-chapter-position">
+                <button type="button" data-verve-step="-1" aria-label={ch.prevLabel} disabled>←</button>
+                <span class="verve-chapter-count" aria-live="polite" aria-atomic="true">1 / {ch.slides.length}</span>
+                <button type="button" data-verve-step="1" aria-label={ch.nextLabel}>→</button>
+              </div>
+              <svg class="verve-chapter-progress" viewBox="0 0 1000 4" preserveAspectRatio="none" aria-hidden="true">
+                <path class="verve-progress-guide" d="M 0 2 H 1000" />
+                <path class="verve-progress-drawn" pathLength="1" d="M 0 2 H 1000" />
+              </svg>
+            </footer>
+          </div>
+        </section>
+      ))}
+    </div>
+    <footer class="verve-footer"><p>Verve</p><a class="verve-back" href="./work.html">Back to Work ↗</a></footer>
+  </main>
+</BaseLayout>

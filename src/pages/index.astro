@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const folders = [
+  { id: 'barapez', href: './barapez.html', bg: '#dcaa62', ink: '#211f1b', index: 0, num: '01', category: 'Brand identity', name: 'Barapez', pill: 'View project ↗', dialog: true },
+  { id: 'letter', href: './letter.html', bg: '#ded0bd', ink: '#29231f', index: 1, num: '02', category: 'Record packaging', name: 'The Juliet Letters', pill: 'View project ↗', dialog: true },
+  { id: 'musashi', href: './work.html', bg: '#2b3034', ink: '#f5f1e9', index: 2, num: '03', category: 'Packaging design', name: 'Musashi', pill: 'View project ↗', dialog: true },
+  { id: 'verve', href: './verve.html', bg: '#727a32', ink: '#fcf7e9', index: 3, num: '04', category: 'Brand identity', name: 'Verve', pill: 'View project ↗', dialog: true },
+  { id: 'stamps', href: './stamps.html', bg: '#bd593e', ink: '#fff6ee', index: 4, num: '05', category: 'Illustration & print', name: 'Stamps', pill: 'View project ↗', dialog: true },
+  { id: 'all', href: './work.html', bg: '#c7b7d5', ink: '#251f2d', index: 5, num: '06', category: 'Portfolio', name: 'All work', pill: 'View all work ↗', dialog: false },
+];
+---
+<BaseLayout title="Home | Anshum Lal">
+  <main class="container" data-page="home" id="main-content" tabindex="-1">
+    <div class="hero">
+      <h1 aria-label="Anshum Lal">ANSHUM<br />LAL</h1>
+    </div>
+    <section class="fw-section" aria-labelledby="featured-work-title">
+      <header class="fw-heading">
+        <h2 id="featured-work-title">Featured <span>Work</span></h2>
+        <button class="fw-toggle" type="button" aria-controls="folder-stage" aria-expanded="false" hidden>
+          <span class="fw-status-dot" aria-hidden="true"></span>
+          <span data-folder-toggle-label>Scroll to expand</span>
+        </button>
+      </header>
+      <div class="fw-stage-wrapper">
+        <div id="folder-stage" class="fw-stage is-stacked">
+          {folders.map((folder) => (
+            <a
+              class="fw-folder"
+              href={folder.href}
+              data-folder={folder.id}
+              style={`--folder-bg:${folder.bg};--folder-ink:${folder.ink};--folder-index:${folder.index};`}
+              aria-haspopup={folder.dialog ? 'dialog' : undefined}
+              aria-label={`${folder.name} — ${folder.category}`}
+            >
+              <span class="fw-shell">
+                <span class="fw-tab-row"><span class="fw-tab">{folder.name}</span></span>
+                <span class="fw-folder-body">
+                  <span class="fw-folder-meta"><span>{folder.num}</span><span>{folder.category}</span></span>
+                  <span class="fw-folder-name">{folder.name}</span>
+                  <span class="fw-view-pill">{folder.pill}</span>
+                </span>
+              </span>
+              <span class="fw-caption"><span>{folder.name}</span><span>{folder.num}</span></span>
+            </a>
+          ))}
+        </div>
+      </div>
+      <dialog class="fw-dialog" aria-labelledby="featured-project-title" data-lenis-prevent>
+        <button class="fw-dialog-close" type="button">Close project <span aria-hidden="true">×</span></button>
+        <div class="fw-dialog-grid">
+          <div class="fw-tile fw-title-tile"><p class="fw-project-category"></p><h3 id="featured-project-title"></h3><p>Anshum Lal</p></div>
+          <figure class="fw-tile fw-hero-tile"><img class="fw-preview-hero" alt="" /></figure>
+          <figure class="fw-tile fw-detail-tile"><img class="fw-preview-detail-a" alt="" /></figure>
+          <figure class="fw-tile fw-detail-tile"><img class="fw-preview-detail-b" alt="" /></figure>
+          <div class="fw-tile fw-description-tile"><h4>About the project</h4><p class="fw-project-description"></p></div>
+          <div class="fw-tile fw-link-tile"><a class="fw-project-link" href="./work.html">Explore project ↗</a></div>
+        </div>
+      </dialog>
+    </section>
+    <section class="studio-canvas-section" aria-label="Interactive drawing canvas">
+      <iframe class="studio-canvas" src="./studio-canvas.html" title="Studio Canvas — Make a mess" loading="lazy" sandbox="allow-scripts allow-downloads"></iframe>
+      <button class="studio-canvas-trigger" type="button" data-canvas-activate aria-pressed="false">
+        Let’s draw
+      </button>
+      <button class="studio-canvas-exit" type="button" data-canvas-deactivate hidden>
+        Done drawing <span aria-hidden="true">×</span>
+      </button>
+    </section>
+  </main>
+</BaseLayout>

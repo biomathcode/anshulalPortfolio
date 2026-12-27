@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="Work | Anshum Lal"
+  stylesheets={['main.css?v=curious-logo-2', 'koto-sidebar.css', 'work-editorial.css']}
+>
+  <main class="work-editorial" data-page="work" id="main-content" tabindex="-1">
+    <section class="sa-hero" role="banner">
+      <div>
+        <ul class="sa-hero__list">
+          <li>Anshum Lal</li>
+          <li>Brand Identity · Packaging · Illustration</li>
+          <li>05 Projects · Archive</li>
+        </ul>
+      </div>
+
+      <h1 class="sa-hero__title">Selected <br />Work</h1>
+
+      <div class="sa-hero__footer">
+        <div class="sa-hero__site-title">Portfolio Archive</div>
+        <div id="saHeroLabel">
+          <span class="sa-hero__case-label">01 · Packaging Design</span>
+          <span class="sa-hero__case-item">Musashi</span>
+        </div>
+        <ul class="sa-navigator" aria-label="Hero showcase selector">
+          <li><button type="button" class="is-active" data-slide="0">One</button></li>
+          <li><button type="button" data-slide="1">Two</button></li>
+          <li><button type="button" data-slide="2">Three</button></li>
+        </ul>
+      </div>
+
+      <div class="sa-hero__slider" aria-hidden="true">
+        <div class="sa-hero__slide is-active" data-label="01 · Packaging Design" data-title="Musashi">
+          <img src="./assets/musashi/musashi_showcase_large.webp" alt="" />
+        </div>
+        <div class="sa-hero__slide" data-label="02 · Brand Identity" data-title="Verve">
+          <img src="./assets/verve/verve_large_preview.webp" alt="" />
+        </div>
+        <div class="sa-hero__slide" data-label="03 · Illustration & Print" data-title="Stamps">
+          <img src="./assets/stamps/stamp_showcase_rino.webp" alt="" />
+        </div>
+      </div>
+    </section>
+
+    <section class="sa-index">
+      <div class="sa-index__grid">
+        <div><h2 class="sa-index__title">Work</h2></div>
+        <div>
+          <div class="sa-index__label">Filter by Project</div>
+          <ul class="sa-index__items">
+            <li><button type="button" class="sa-filter-btn" data-filter="all" aria-pressed="true">All Projects (05)</button></li>
+            <li><button type="button" class="sa-filter-btn" data-filter="musashi" aria-pressed="false">01 · Musashi</button></li>
+            <li><button type="button" class="sa-filter-btn" data-filter="verve" aria-pressed="false">02 · Verve</button></li>
+            <li><button type="button" class="sa-filter-btn" data-filter="stamps" aria-pressed="false">03 · Stamps</button></li>
+            <li><button type="button" class="sa-filter-btn" data-filter="barapez" aria-pressed="false">04 · Barapez</button></li>
+            <li><button type="button" class="sa-filter-btn" data-filter="letter" aria-pressed="false">05 · The Juliet Letters</button></li>
+          </ul>
+        </div>
+        <div>
+          <div class="sa-index__label">Disciplines</div>
+          <ul class="sa-index__items">
+            <li>Brand Identity</li>
+            <li>Packaging Systems</li>
+            <li>Illustration &amp; Print</li>
+            <li>Digital &amp; Web</li>
+          </ul>
+        </div>
+        <div>
+          <div class="sa-index__label">Social &amp; Links</div>
+          <ul class="sa-index__items">
+            <li><a href="https://instagram.com/" target="_blank" rel="noopener">Instagram ↗</a></li>
+            <li><a href="https://behance.net/" target="_blank" rel="noopener">Behance ↗</a></li>
+            <li><a href="https://linkedin.com/" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+            <li><a href="mailto:hello@anshumlal.com">hello@anshumlal.com</a></li>
+            <li><a href="./about.html">About Anshum Lal →</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div id="projectsMount"></div>
+
+    <section class="sa-texts">
+      <h2 class="sa-texts__title">
+        [Placeholder: Studio statement — working across brand identity<sup>(01)</sup>, packaging<sup>(=)</sup>, and visual storytelling<sup>(+)</sup> to build memorable, tactile systems.] <a href="./about.html">Learn more</a>
+      </h2>
+    </section>
+
+    <section class="sa-cta">
+      <h2 class="sa-cta__title">Want to collaborate <br />on a project?</h2>
+      <a class="sa-pill" href="./about.html">Get in touch</a>
+    </section>
+
+    <footer class="sa-footer">
+      <div class="sa-footer__grid">
+        <div><a class="sa-footer__link" href="mailto:hello@anshumlal.com">Let’s Talk</a></div>
+        <div class="sa-footer__rows">
+          <div class="sa-footer__row">
+            <div class="sa-footer__row-title">Projects</div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem 1.5rem;">
+              <a href="./index.html#musashi">Musashi</a>
+              <a href="./verve.html">Verve</a>
+              <a href="./stamps.html">Stamps</a>
+              <a href="./barapez.html">Barapez</a>
+              <a href="./letter.html">The Juliet Letters</a>
+            </div>
+          </div>
+          <div class="sa-footer__row">
+            <div class="sa-footer__row-title">Social Media</div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem 1.5rem;">
+              <a href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a>
+              <a href="https://behance.net/" target="_blank" rel="noopener">Behance</a>
+              <a href="https://linkedin.com/" target="_blank" rel="noopener">LinkedIn</a>
+              <a href="https://dribbble.com/" target="_blank" rel="noopener">Dribbble</a>
+              <a href="mailto:hello@anshumlal.com">E-mail</a>
+            </div>
+          </div>
+          <div class="sa-footer__row">
+            <div class="sa-footer__row-title">Portfolio</div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem 1.5rem;">
+              <a href="./index.html">Home</a>
+              <a href="./about.html">About</a>
+              <a href="#main-content">Back to top ↑</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+</BaseLayout>

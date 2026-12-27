@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="The Juliet Letters | Anshum Lal">
+  <main class="container verve-page letter-page" data-page="letter" id="main-content" tabindex="-1">
+    <section class="verve-chapter letter-sequence" aria-label="The Juliet Letters unboxing story">
+      <div class="verve-chapter-panel">
+        <div class="verve-horizontal" tabindex="0" role="region" aria-label="Envelope, letter and record reveal" data-lenis-prevent>
+          <div class="verve-track">
+            <figure class="verve-slide letter-slide">
+              <div class="verve-slide-media"><img class="project-header-image" src="./assets/img2.webp" width="1920" height="1440" alt="The Juliet Letters sleeve artwork" fetchpriority="high" /></div>
+            </figure>
+            <figure class="verve-slide letter-slide">
+              <div class="verve-slide-media"><img src="./assets/letter/letter5.webp" width="1920" height="1280" alt="The illustrated envelope, with its stamp and postmarks" loading="lazy" decoding="async" /></div>
+            </figure>
+            <figure class="verve-slide letter-slide">
+              <div class="verve-slide-media"><img src="./assets/letter/letter2.webp" width="1920" height="1280" alt="The open gatefold sleeve and red seal" loading="lazy" decoding="async" /></div>
+            </figure>
+            <figure class="verve-slide letter-slide">
+              <div class="verve-slide-media letter-slide-media">
+                <div class="letter-reveal-scene" data-letter-reveal="insert" role="img" aria-label="The printed insert emerging from the envelope">
+                  <div class="letter-extract-insert"><img src="./assets/letter/letter_14.webp" width="1920" height="1280" alt="" loading="lazy" /></div>
+                  <img class="letter-envelope-front" src="./assets/letter/letter2.webp" width="1920" height="1280" alt="" loading="lazy" />
+                </div>
+              </div>
+            </figure>
+            <figure class="verve-slide letter-slide">
+              <div class="verve-slide-media letter-slide-media">
+                <div class="letter-reveal-scene" data-letter-reveal="disc" role="img" aria-label="The vinyl record sliding out of its sleeve">
+                  <div class="letter-extract-disc"><img src="./assets/letter/letter_disk.webp" width="1920" height="2880" alt="" loading="lazy" /></div>
+                  <img class="letter-envelope-front" src="./assets/letter/letter2.webp" width="1920" height="1280" alt="" loading="lazy" />
+                </div>
+              </div>
+            </figure>
+            <figure class="verve-slide letter-slide">
+              <div class="verve-slide-media"><img src="./assets/letter/letter_disk_envelop_1.webp" width="5760" height="3840" alt="The open sleeve with the record partly removed" loading="lazy" decoding="async" /></div>
+            </figure>
+            <figure class="verve-slide letter-slide">
+              <div class="verve-slide-media"><img src="./assets/letter/letter_disk.webp" width="1920" height="2880" alt="The complete vinyl record with its red label" loading="lazy" decoding="async" /></div>
+            </figure>
+            <figure class="verve-slide letter-slide">
+              <div class="verve-slide-media"><img src="./assets/letter/letter_new.webp" width="1920" height="2880" alt="A close-up of the record label and grooves" loading="lazy" decoding="async" /></div>
+            </figure>
+          </div>
+        </div>
+        <footer class="verve-chapter-controls">
+          <div class="verve-chapter-position">
+            <button type="button" data-verve-step="-1" aria-label="Previous moment" disabled>←</button>
+            <span class="verve-chapter-count" aria-live="polite" aria-atomic="true">1 / 8</span>
+            <button type="button" data-verve-step="1" aria-label="Next moment">→</button>
+          </div>
+          <svg class="verve-chapter-progress" viewBox="0 0 1000 4" preserveAspectRatio="none" aria-hidden="true">
+            <path class="verve-progress-guide" d="M 0 2 H 1000" />
+            <path class="verve-progress-drawn" pathLength="1" d="M 0 2 H 1000" />
+          </svg>
+        </footer>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

@@ -1,0 +1,41 @@
+---
+import Nav from '../components/Nav.astro';
+
+interface Props {
+  title: string;
+  stylesheets?: string[];
+}
+
+const {
+  title,
+  stylesheets = ['main.css?v=curious-logo-2', 'featured-work.css', 'koto-sidebar.css'],
+} = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    {stylesheets.map((href) => <link rel="stylesheet" href={href} />)}
+  </head>
+  <body>
+    <Nav />
+    <slot />
+    <script is:inline src="./logo.js" defer></script>
+    <script is:inline src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script is:inline src="https://unpkg.com/split-type"></script>
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js"></script>
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Draggable.min.js"></script>
+    <script is:inline src="./featured-work.js"></script>
+    <script is:inline src="./verve.js"></script>
+    <script is:inline src="./work-editorial.js"></script>
+    <script is:inline src="./transition.js"></script>
+    <script is:inline src="./gallery-3d.js"></script>
+    <script is:inline src="./stamps-slider.js"></script>
+    <script is:inline src="./gallery.js"></script>
+    <script is:inline src="./koto-sidebar.js" defer></script>
+  </body>
+</html>
