@@ -1,0 +1,156 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+.fw-section {
+  position: relative;
+  padding: clamp(4rem, 8vw, 7rem) 0 3rem;
+  background: #efece6;
+  color: #181c20;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  overflow: clip;
+}
+.fw-heading { position: relative; text-align: center; padding: 0 1.5rem 2rem; }
+.fw-heading h2 { font-size: clamp(2.5rem, 5vw, 3.5rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.15; }
+.fw-heading h2 span { text-decoration: underline; text-underline-offset: 0.14em; text-decoration-thickness: 3px; }
+.fw-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  margin-top: 1.75rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid #181c201a;
+  border-radius: 999px;
+  background: #ffffffbf;
+  color: inherit;
+  font: 600 0.8125rem 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+}
+.fw-toggle[hidden] { display: none; }
+.fw-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #bd593e; }
+.fw-section[data-layout="grid"] .fw-status-dot { background: #181c20; }
+.fw-stage-wrapper { position: relative; max-width: 1120px; margin: 0 auto; padding: 1rem 1.5rem 4rem; }
+.fw-stage { width: 100%; }
+.fw-stage.is-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem 1.75rem; }
+.fw-folder { position: relative; display: flex; flex-direction: column; min-width: 0; color: var(--folder-ink); text-decoration: none; user-select: none; -webkit-user-drag: none; }
+.fw-shell { position: relative; display: flex; flex-direction: column; height: 252px; flex-shrink: 0; }
+.fw-tab-row { position: relative; display: flex; align-items: end; height: 30px; margin-bottom: -1px; z-index: 1; }
+.fw-tab { position: relative; display: flex; align-items: center; height: 30px; max-width: 80%; padding: 0 1.1rem; border-radius: 13px 13px 0 0; background: var(--folder-bg); box-shadow: inset 0 1px 0 #ffffff55; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.fw-tab::after { content: ''; position: absolute; right: -16px; bottom: 0; width: 16px; height: 16px; background: radial-gradient(circle at 100% 0, transparent 16px, var(--folder-bg) 16.5px); }
+.fw-folder-body { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; min-height: 0; overflow: hidden; padding: 1.25rem 1.375rem; border-radius: 0 16px 16px 16px; background: var(--folder-bg); background-image: linear-gradient(155deg, #ffffff24 0%, transparent 45%, #0000000f 100%); box-shadow: 0 20px 38px -12px #181c203d, 0 6px 14px -4px #181c2024, inset 0 1px #ffffff4d; }
+.fw-folder-body::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.2; background-image: radial-gradient(#00000020 0.75px, transparent 1px); background-size: 14px 14px; }
+.fw-folder-body::after { content: ''; position: absolute; top: 12px; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, #ffffff2e, #0000000d, #ffffff1f); }
+.fw-folder-meta { position: relative; display: flex; align-items: start; justify-content: space-between; gap: 0.75rem; opacity: 0.7; font-size: 0.6875rem; font-weight: 500; }
+.fw-folder-meta > span:last-child { text-align: right; }
+.fw-folder-name { position: relative; font-size: 1.125rem; font-weight: 700; letter-spacing: -0.035em; line-height: 1.3; }
+.fw-caption { display: flex; justify-content: space-between; gap: 0.75rem; margin: 0.8rem 0.25rem 0; color: #181c20; font-size: 0.8125rem; font-weight: 600; }
+.fw-caption > span:last-child { font-size: 0.75rem; color: #66635b; }
+.fw-view-pill { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -35%); padding: 0.65rem 1.15rem; border: 1px solid #ffffff60; border-radius: 999px; background: #181c20c2; color: #f8f5ef; box-shadow: 0 12px 26px #00000025; backdrop-filter: blur(12px); font-size: 0.75rem; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity 180ms ease, transform 220ms ease; }
+.fw-stage.is-grid .fw-folder:hover .fw-view-pill,
+.fw-stage.is-grid .fw-folder:focus-visible .fw-view-pill { opacity: 1; transform: translate(-50%, -50%); }
+.fw-folder:focus-visible { outline: 2px solid #181c20; outline-offset: 6px; border-radius: 14px; }
+.fw-toggle:focus-visible,
+.fw-dialog a:focus-visible,
+.fw-dialog button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.fw-stage.is-stacked { position: relative; display: block; height: 470px; }
+.fw-stage.is-stacked .fw-folder {
+  position: absolute;
+  top: calc(50% + (var(--folder-index) - 2.5) * 27px);
+  left: calc(50% + (var(--folder-index) - 2.5) * clamp(16px, (100% - 360px) / 5, 40px));
+  width: min(360px, calc(100% - 6rem));
+  height: 272px;
+  transform: translate(-50%, -50%);
+  z-index: calc(var(--folder-index) + 1);
+  cursor: grab;
+  touch-action: none;
+}
+.fw-stage.is-stacked .fw-folder:active { cursor: grabbing; }
+.fw-stage.is-stacked .fw-shell { height: 272px; }
+.fw-stage.is-stacked .fw-caption { display: none; }
+.fw-dialog { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; height: 100dvh; max-height: none; margin: 0; padding: 6rem 1.5rem 2rem; overflow-y: auto; border: 0; background: #111317f5; color: #efece6; font-family: 'Plus Jakarta Sans', sans-serif; }
+.fw-dialog::backdrop { background: #111317; }
+.fw-dialog-close { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 1; min-height: 44px; display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 1rem; border: 1px solid #ffffff30; border-radius: 999px; background: #25282de6; color: inherit; font: 500 0.8125rem 'Plus Jakarta Sans', sans-serif; cursor: pointer; }
+.fw-dialog-close span { font-size: 1.3rem; }
+.fw-dialog-grid { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.125rem; }
+.fw-tile { min-width: 0; border-radius: 20px; overflow: hidden; background: #1c2027; }
+.fw-title-tile { grid-column: span 5; min-height: 280px; padding: 2rem; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+.fw-title-tile h3 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 500; line-height: 1.05; letter-spacing: -0.04em; }
+.fw-title-tile p { font-size: 0.8125rem; opacity: 0.75; }
+.fw-hero-tile { grid-column: span 7; background: #efece6; }
+.fw-detail-tile { grid-column: span 6; background: #e5ddd0; }
+.fw-tile img { width: 100%; height: 100%; max-height: 410px; object-fit: contain; }
+.fw-description-tile { grid-column: span 8; padding: 2rem; }
+.fw-description-tile h4 { margin-bottom: 1rem; font-size: 0.875rem; font-weight: 500; color: #b4b9c0; }
+.fw-description-tile p { max-width: 55ch; font-size: 1rem; line-height: 1.65; }
+.fw-link-tile { grid-column: span 4; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.fw-project-link { display: inline-flex; align-items: center; min-height: 44px; color: #efece6; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 0.35em; }
+.fw-dialog-open { overflow: hidden; }
+@media (max-width: 960px) {
+  .fw-stage.is-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.375rem; }
+}
+@media (max-width: 600px) {
+  .fw-stage-wrapper { padding-inline: 1.25rem; }
+  .fw-stage.is-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .fw-stage.is-stacked { height: 420px; }
+  .fw-stage.is-stacked .fw-folder { width: min(330px, calc(100% - 5rem)); height: 235px; transform: translate(-50%, -50%); }
+  .fw-stage.is-stacked .fw-shell { height: 235px; }
+  .fw-folder-body { padding: 1.15rem; }
+  .fw-folder-meta { font-size: 0.625rem; }
+  .fw-title-tile, .fw-hero-tile, .fw-detail-tile, .fw-description-tile, .fw-link-tile { grid-column: 1 / -1; }
+  .fw-dialog { padding-inline: 1rem; }
+  .fw-title-tile { min-height: 240px; }
+  .fw-view-pill { opacity: 1; font-size: 0.6875rem; }
+  .fw-stage.is-stacked .fw-view-pill { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fw-view-pill { transition: none; }
+}
+
+/* Hold the folder stage in view while scroll progress unfolds the grid. */
+.fw-section.is-scroll-driven {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  padding: 6rem 0 1.25rem;
+}
+.is-scroll-driven .fw-heading { flex: 0 0 auto; padding-bottom: 1rem; }
+.is-scroll-driven .fw-heading h2 { font-size: clamp(2rem, 4vw, 3rem); }
+.is-scroll-driven .fw-toggle { margin-top: 1rem; }
+.is-scroll-driven .fw-stage-wrapper {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+.is-scroll-driven .fw-stage {
+  position: relative;
+  height: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1.75rem;
+}
+.is-scroll-driven .fw-folder { min-height: 0; height: 100%; z-index: calc(var(--folder-index) + 1); }
+.is-scroll-driven .fw-shell { flex: 1; height: auto; min-height: 0; }
+.is-scroll-driven .fw-folder-body { gap: 0.75rem; }
+.is-scroll-driven .fw-caption { flex: 0 0 auto; }
+.is-scroll-driven[data-layout="stacked"] .fw-view-pill { opacity: 0; }
+@media (max-width: 700px) {
+  .fw-section.is-scroll-driven { padding-top: 5.75rem; padding-bottom: 1rem; }
+  .is-scroll-driven .fw-heading h2 { font-size: 1.875rem; }
+  .is-scroll-driven .fw-heading { padding-bottom: 0.5rem; }
+  .is-scroll-driven .fw-toggle { min-height: 36px; margin-top: 0.75rem; padding: 0.4rem 0.8rem; }
+  .is-scroll-driven .fw-stage { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .is-scroll-driven .fw-tab { height: 25px; max-width: 95%; padding: 0 0.65rem; font-size: 0.625rem; }
+  .is-scroll-driven .fw-tab-row { height: 25px; }
+  .is-scroll-driven .fw-folder-body { padding: 0.75rem; gap: 0.5rem; }
+  .is-scroll-driven .fw-folder-name { font-size: 0.875rem; }
+  .is-scroll-driven .fw-folder-meta > span:last-child { display: none; }
+  .is-scroll-driven .fw-caption { margin-top: 0.5rem; font-size: 0.6875rem; line-height: 1.2; }
+  .is-scroll-driven .fw-caption > span:last-child { display: none; }
+  .is-scroll-driven .fw-view-pill { padding: 0.5rem 0.7rem; font-size: 0.625rem; }
+}

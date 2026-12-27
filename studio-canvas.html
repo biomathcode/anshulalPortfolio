@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Make a mess. — Studio Canvas</title>
+
+  <!-- Editorial Serif & Clean Sans Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --paper-base: #fff;
+      --ink-charcoal: #1e1e1e;
+      --ink-muted: #6b7280;
+      --glass-bg: rgba(255, 255, 255, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --active-lilac: rgba(182, 148, 224, 0.28);
+      --active-lilac-border: rgba(160, 120, 210, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f1efe7 url("./assets/paper-grain.png") repeat;
+      color: var(--ink-charcoal);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .editorial-title {
+      font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      letter-spacing: -0.015em;
+    }
+
+    /* Paper Stage Container */
+    .paper-frame {
+      position: relative;
+      background-color: var(--paper-base);
+      border-radius: 4px;
+      box-shadow:
+        0 24px 60px -18px rgba(30, 41, 59, 0.22),
+        0 8px 22px -8px rgba(30, 41, 59, 0.14),
+        0 1px 3px rgba(30, 41, 59, 0.08),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+      overflow: hidden;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      cursor: none;
+    }
+
+    .paper-frame canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Multiply blend so graphite, acrylic, and watercolor absorb naturally into paper tooth */
+    #drawCanvas {
+      mix-blend-mode: multiply;
+    }
+
+    /* Frosted Glass Dock & Popovers */
+    .glass-surface {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 16px 40px -10px rgba(30, 41, 59, 0.16),
+        0 4px 12px -2px rgba(30, 41, 59, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .dock-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 52px;
+      padding: 7px 10px 6px;
+      border-radius: 16px;
+      color: #4b5563;
+      transition: background-color 180ms ease, color 180ms ease, transform 140ms ease, opacity 160ms ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+    }
+
+    .dock-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.48);
+      color: #1e1e1e;
+    }
+
+    .dock-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .dock-btn.active {
+      background: var(--active-lilac);
+      border-color: var(--active-lilac-border);
+      color: #1e1e1e;
+    }
+
+    .dock-btn:disabled {
+      opacity: 0.34;
+      cursor: not-allowed;
+    }
+
+    .dock-label {
+      font-size: 10px;
+      line-height: 1;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 28px;
+      background: rgba(30, 41, 59, 0.12);
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+
+    /* Popover animation */
+    .popover-panel {
+      position: absolute;
+      bottom: calc(100% + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(6px) scale(0.97);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 40;
+    }
+
+    .popover-panel.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    /* Minimal Range Slider */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 96px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.16);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #1e1e1e;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      transition: transform 120ms ease;
+    }
+
+    input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"].studio-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #1e1e1e;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Color Swatches */
+    .swatch-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      transition: transform 140ms ease, box-shadow 140ms ease;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .swatch-btn.selected {
+      box-shadow: 0 0 0 2px #1e1e1e, 0 2px 6px rgba(0, 0, 0, 0.18);
+      transform: scale(1.08);
+    }
+
+    /* Custom Brush Cursor Ring */
+    #brushCursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      border-radius: 999px;
+      border: 1.25px solid rgba(30, 30, 30, 0.55);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55);
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 120ms ease, width 90ms ease, height 90ms ease;
+      z-index: 50;
+    }
+
+    /* Subtle Toast Feedback */
+    #toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #1e1e1e;
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 200ms ease;
+      z-index: 60;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Mobile-first responsive dock & viewport-safe popovers (< 768px) */
+    @media (max-width: 767px) {
+      .dock-btn {
+        min-width: 42px;
+        min-height: 42px;
+        padding: 8px;
+        border-radius: 14px;
+      }
+      .dock-label {
+        display: none;
+      }
+      .dock-divider {
+        display: none;
+      }
+      .popover-panel {
+        left: 50%;
+        bottom: calc(100% + 12px);
+        max-width: calc(100vw - 24px);
+      }
+      input[type="range"].studio-slider {
+        width: 148px;
+      }
+      #brushCursor {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between h-[100dvh] w-screen overflow-hidden relative">
+
+  <!-- Ambient Studio Light Sheen -->
+
+  <!-- Minimal Editorial Header -->
+  <header class="relative z-10 w-full flex flex-col items-center text-center pt-[max(0.65rem,env(safe-area-inset-top))] md:pt-7 pb-1 md:pb-2 px-4 shrink-0">
+    <h1 class="editorial-title text-[1.65rem] md:text-[2.75rem] leading-[1.02] text-[#1e1e1e] font-normal select-none">
+      Make a Mess
+    </h1>
+    <p class="hidden md:block text-[12px] text-[#6b7280] tracking-[0.02em] mt-1 font-normal select-none">
+      Your imagination. Your canvas.
+    </p>
+  </header>
+
+  <!-- Centered Handmade Paper Canvas Stage -->
+  <main id="stage" class="relative z-10 flex-1 w-full flex items-center justify-center px-3 md:px-10 pt-1 pb-[calc(7.25rem+env(safe-area-inset-bottom))] md:pb-28 min-h-0">
+    <div id="paperFrame" class="paper-frame">
+      <!-- Dedicated procedural cold-press paper texture layer -->
+      <canvas id="paperCanvas"></canvas>
+      <!-- Interactive drawing layer with multiply blending -->
+      <canvas id="drawCanvas"></canvas>
+    </div>
+  </main>
+
+  <!-- Floating Frosted-Glass Bottom Dock -->
+  <nav aria-label="Drawing studio tools" class="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] md:bottom-6 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100vw-16px)]">
+    <div id="dock" class="relative glass-surface rounded-[22px] md:rounded-[26px] px-2 py-1.5 md:px-3.5 md:py-1.5 flex flex-col md:flex-row items-center gap-1 md:gap-1 overflow-visible">
+
+      <!-- Primary Row (Tools + Colour + Size) -->
+      <div class="flex items-center justify-center gap-1 md:gap-1">
+        <!-- Tools -->
+        <button class="dock-btn active" data-tool="pencil" title="Pencil (1)" aria-label="Pencil">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+            <path d="m15 5 4 4"/>
+          </svg>
+          <span class="dock-label">Pencil</span>
+        </button>
+
+        <button class="dock-btn" data-tool="brush" title="Brush (2)" aria-label="Brush">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/>
+            <path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>
+          </svg>
+          <span class="dock-label">Brush</span>
+        </button>
+
+        <button class="dock-btn" data-tool="watercolor" title="Watercolour (3)" aria-label="Watercolour">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            <path d="M9.5 14.5a3.5 3.5 0 0 0 5 0" opacity="0.65"/>
+          </svg>
+          <span class="dock-label">Watercolour</span>
+        </button>
+
+        <button class="dock-btn" data-tool="eraser" title="Eraser (4)" aria-label="Eraser">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/>
+            <path d="M22 21H7"/>
+            <path d="m5 11 9 9"/>
+          </svg>
+          <span class="dock-label">Eraser</span>
+        </button>
+
+        <div class="dock-divider" aria-hidden="true"></div>
+
+        <!-- Colour Popover Trigger -->
+        <div class="md:relative">
+          <button id="colorTrigger" class="dock-btn" title="Colour Palette" aria-label="Colour Palette" aria-expanded="false">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center border border-black/15 shadow-inner bg-white/60">
+              <span id="activeColorDot" class="w-3.5 h-3.5 rounded-full block" style="background-color: #363636;"></span>
+            </span>
+            <span class="dock-label">Colour</span>
+          </button>
+
+          <!-- Colour Popover -->
+          <div id="colorPopover" class="popover-panel glass-surface rounded-2xl p-3 w-[204px]">
+            <div id="swatchGrid" class="grid grid-cols-5 gap-2 place-items-center"></div>
+            <div class="mt-2.5 pt-2.5 border-t border-black/10 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-[#4b5563] font-medium">Custom</span>
+              <label class="relative flex items-center gap-1.5 cursor-pointer">
+                <span id="customColorHex" class="text-[10px] font-mono text-[#6b7280] uppercase">#363636</span>
+                <input id="customColorInput" type="color" value="#363636" class="w-6 h-6 rounded-full border-0 p-0 bg-transparent cursor-pointer" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Inline Brush Size Slider (>= 768px) -->
+        <div class="hidden md:flex items-center gap-2.5 px-2.5 py-1" title="Brush Size ([ / ])">
+          <div class="w-7 h-7 rounded-full bg-white/50 border border-black/5 flex items-center justify-center shrink-0">
+            <div id="sizePreviewDotDesktop" class="rounded-full transition-all duration-75" style="width: 8px; height: 8px; background-color: #363636;"></div>
+          </div>
+          <input id="sizeSliderDesktop" class="studio-slider" type="range" min="2" max="64" value="6" aria-label="Brush size" />
+        </div>
+
+        <!-- Mobile Brush Size Popover Trigger (< 768px) -->
+        <div class="md:hidden">
+          <button id="sizeTrigger" class="dock-btn" title="Brush Size" aria-label="Brush Size" aria-expanded="false">
+            <span class="w-5 h-5 flex items-center justify-center">
+              <span id="sizeIconDot" class="rounded-full bg-current block transition-all duration-150" style="width: 8px; height: 8px;"></span>
+            </span>
+            <span class="dock-label">Size</span>
+          </button>
+
+          <!-- Mobile Size Popover (centered above dock) -->
+          <div id="sizePopover" class="popover-panel glass-surface rounded-2xl px-4 py-3 flex flex-col items-center gap-2.5">
+            <div class="w-11 h-11 rounded-full bg-white/50 border border-black/5 flex items-center justify-center">
+              <div id="sizePreviewDot" class="rounded-full transition-all duration-75" style="width: 10px; height: 10px; background-color: #363636;"></div>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <input id="sizeSlider" class="studio-slider" type="range" min="2" max="64" value="6" aria-label="Brush size slider" />
+              <span id="sizeValueLabel" class="text-[11px] font-mono text-[#4b5563] w-7 text-right">6px</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dock-divider" aria-hidden="true"></div>
+      <div class="w-full h-px bg-black/10 md:hidden" aria-hidden="true"></div>
+
+      <!-- Secondary Row on Mobile / Inline Actions on Desktop -->
+      <div class="flex items-center justify-center gap-2 md:gap-1">
+        <button id="undoBtn" class="dock-btn" title="Undo (Cmd/Ctrl+Z)" aria-label="Undo" disabled>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 14 4 9l5-5"/>
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>
+          </svg>
+          <span class="dock-label">Undo</span>
+        </button>
+
+        <button id="redoBtn" class="dock-btn" title="Redo (Cmd/Ctrl+Shift+Z)" aria-label="Redo" disabled>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 14 5-5-5-5"/>
+            <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/>
+          </svg>
+          <span class="dock-label">Redo</span>
+        </button>
+
+        <button id="clearBtn" class="dock-btn" title="Clear Canvas" aria-label="Clear Canvas">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"/>
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+          </svg>
+          <span class="dock-label">Clear</span>
+        </button>
+
+        <button id="saveBtn" class="dock-btn" title="Save Artwork as PNG" aria-label="Save Artwork">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+          <span class="dock-label">Save</span>
+        </button>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- Custom Circular Brush Cursor Ring -->
+  <div id="brushCursor" aria-hidden="true"></div>
+
+  <!-- Subtle Toast Notification -->
+  <div id="toast" class="glass-surface" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONFIGURATION & STATE
+      // =========================================================================
+      const PALETTE = [
+        { name: 'Graphite',     hex: '#363636' },
+        { name: 'Vivid Orange', hex: '#e86820' },
+        { name: 'Soft Lilac',   hex: '#bfa0d6' },
+        { name: 'Dusty Rose',   hex: '#dca4a8' },
+        { name: 'Ochre',        hex: '#d9a23b' },
+        { name: 'Sage',         hex: '#6e8f72' },
+        { name: 'Cobalt',       hex: '#3b6ea5' },
+        { name: 'Terracotta',   hex: '#c45646' },
+        { name: 'Plum',         hex: '#6d4c7d' },
+        { name: 'Soft Sky',     hex: '#8db4d4' },
+      ];
+
+      // Per-tool default brush sizes for an intuitive tactile feel
+      const TOOL_DEFAULT_SIZES = {
+        pencil: 6,
+        brush: 22,
+        watercolor: 38,
+        eraser: 24,
+      };
+
+      const state = {
+        tool: 'pencil',
+        color: '#363636',
+        sizes: { ...TOOL_DEFAULT_SIZES },
+        isDrawing: false,
+        lastPoint: null,
+        lastTime: 0,
+        lastAngle: 0,
+        strokeDistance: 0,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        cssWidth: 0,
+        cssHeight: 0,
+        history: [],
+        historyIndex: -1,
+        maxHistory: 25,
+      };
+
+      // =========================================================================
+      // 2. DOM REFERENCES
+      // =========================================================================
+      const stage = document.getElementById('stage');
+      const paperFrame = document.getElementById('paperFrame');
+      const paperCanvas = document.getElementById('paperCanvas');
+      const drawCanvas = document.getElementById('drawCanvas');
+      const paperCtx = paperCanvas.getContext('2d', { alpha: false });
+      const drawCtx = drawCanvas.getContext('2d');
+
+      const toolButtons = Array.from(document.querySelectorAll('[data-tool]'));
+      const colorTrigger = document.getElementById('colorTrigger');
+      const colorPopover = document.getElementById('colorPopover');
+      const swatchGrid = document.getElementById('swatchGrid');
+      const activeColorDot = document.getElementById('activeColorDot');
+      const customColorInput = document.getElementById('customColorInput');
+      const customColorHex = document.getElementById('customColorHex');
+
+      const sizeTrigger = document.getElementById('sizeTrigger');
+      const sizePopover = document.getElementById('sizePopover');
+      const sizeSlider = document.getElementById('sizeSlider');
+      const sizeSliderDesktop = document.getElementById('sizeSliderDesktop');
+      const sizeValueLabel = document.getElementById('sizeValueLabel');
+      const sizePreviewDot = document.getElementById('sizePreviewDot');
+      const sizePreviewDotDesktop = document.getElementById('sizePreviewDotDesktop');
+      const sizeIconDot = document.getElementById('sizeIconDot');
+
+      const undoBtn = document.getElementById('undoBtn');
+      const redoBtn = document.getElementById('redoBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const saveBtn = document.getElementById('saveBtn');
+
+      const brushCursor = document.getElementById('brushCursor');
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      // =========================================================================
+      // 3. UTILITIES
+      // =========================================================================
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const bigint = parseInt(clean, 16);
+        return {
+          r: (bigint >> 16) & 255,
+          g: (bigint >> 8) & 255,
+          b: bigint & 255,
+        };
+      }
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      }
+
+      function currentSize() {
+        return state.sizes[state.tool];
+      }
+
+      // Deterministic pseudo-random generator for consistent paper grain
+      function mulberry32(seed) {
+        let a = seed;
+        return function () {
+          let t = (a += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // =========================================================================
+      // 4. PROCEDURAL HANDMADE COLD-PRESS PAPER TEXTURE
+      // =========================================================================
+      function renderPaperTexture(width, height, dpr) {
+        const pw = Math.floor(width * dpr);
+        const ph = Math.floor(height * dpr);
+        paperCanvas.width = pw;
+        paperCanvas.height = ph;
+
+        // White cold-press paper base
+        paperCtx.fillStyle = '#fff';
+        paperCtx.fillRect(0, 0, pw, ph);
+
+        // Subtle pixel-level cotton grain
+        const imgData = paperCtx.getImageData(0, 0, pw, ph);
+        const data = imgData.data;
+        const rand = mulberry32(4219);
+
+        for (let i = 0; i < data.length; i += 4) {
+          const grain = (rand() - 0.5) * 13;
+          data[i]     = clamp(data[i]     + grain, 0, 255);
+          data[i + 1] = clamp(data[i + 1] + grain, 0, 255);
+          data[i + 2] = clamp(data[i + 2] + grain, 0, 255);
+        }
+        paperCtx.putImageData(imgData, 0, 0);
+
+        // Soft ambient paper tooth clouds
+        paperCtx.save();
+        paperCtx.scale(dpr, dpr);
+
+        const cloudCount = Math.floor((width * height) / 14000);
+        for (let i = 0; i < cloudCount; i++) {
+          const x = rand() * width;
+          const y = rand() * height;
+          const r = 18 + rand() * 44;
+          const grad = paperCtx.createRadialGradient(x, y, 0, x, y, r);
+          const shaded = rand() > 0.5;
+          grad.addColorStop(0, shaded ? 'rgba(218, 218, 218, 0.09)' : 'rgba(255, 255, 255, 0.11)');
+          grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          paperCtx.fillStyle = grad;
+          paperCtx.beginPath();
+          paperCtx.arc(x, y, r, 0, Math.PI * 2);
+          paperCtx.fill();
+        }
+
+        // Fine organic cotton paper fibers
+        const fiberCount = Math.floor((width * height) / 1200);
+        paperCtx.lineCap = 'round';
+        for (let i = 0; i < fiberCount; i++) {
+          const x = rand() * width;
+          const y = rand() * height;
+          const len = 4 + rand() * 14;
+          const angle = rand() * Math.PI * 2;
+          const curve = (rand() - 0.5) * 4;
+          const ex = x + Math.cos(angle) * len;
+          const ey = y + Math.sin(angle) * len;
+          const cx = (x + ex) * 0.5 + Math.cos(angle + Math.PI / 2) * curve;
+          const cy = (y + ey) * 0.5 + Math.sin(angle + Math.PI / 2) * curve;
+
+          paperCtx.strokeStyle = rand() > 0.45
+            ? `rgba(170, 170, 170, ${0.06 + rand() * 0.08})`
+            : `rgba(255, 255, 255, ${0.14 + rand() * 0.12})`;
+          paperCtx.lineWidth = 0.5 + rand() * 0.7;
+          paperCtx.beginPath();
+          paperCtx.moveTo(x, y);
+          paperCtx.quadraticCurveTo(cx, cy, ex, ey);
+          paperCtx.stroke();
+        }
+
+        // Tiny natural botanical flecks
+        const fleckCount = Math.floor((width * height) / 9000);
+        for (let i = 0; i < fleckCount; i++) {
+          const x = rand() * width;
+          const y = rand() * height;
+          const rx = 0.5 + rand() * 1.1;
+          const ry = 0.4 + rand() * 0.8;
+          paperCtx.fillStyle = `rgba(128, 128, 128, ${0.12 + rand() * 0.16})`;
+          paperCtx.beginPath();
+          paperCtx.ellipse(x, y, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
+          paperCtx.fill();
+        }
+
+        // Subtle inner paper vignette for tactile depth
+        const vignette = paperCtx.createRadialGradient(
+          width * 0.5, height * 0.5, Math.min(width, height) * 0.35,
+          width * 0.5, height * 0.5, Math.max(width, height) * 0.78
+        );
+        vignette.addColorStop(0, 'rgba(0,0,0,0)');
+        vignette.addColorStop(1, 'rgba(135, 135, 135, 0.06)');
+        paperCtx.fillStyle = vignette;
+        paperCtx.fillRect(0, 0, width, height);
+
+        paperCtx.restore();
+      }
+
+      // =========================================================================
+      // 5. RESPONSIVE CANVAS SIZING (PRESERVING ARTWORK)
+      // =========================================================================
+      function resizeCanvas() {
+        const rect = stage.getBoundingClientRect();
+        const isMobile = window.innerWidth < 768;
+        const margin = isMobile ? 8 : 16;
+        const availW = Math.max(240, rect.width - margin);
+        const availH = Math.max(200, rect.height - margin);
+
+        let w, h;
+        if (isMobile) {
+          // Fill available mobile viewport cleanly with comfortable breathing margins
+          w = Math.round(availW);
+          h = Math.round(availH);
+        } else {
+          // Generous wide editorial sheet on desktop
+          const targetRatio = 1.34;
+          w = availW;
+          h = w / targetRatio;
+          if (h > availH) {
+            h = availH;
+            w = h * targetRatio;
+          }
+          w = Math.min(Math.round(w), 940);
+          h = Math.min(Math.round(h), 680);
+        }
+
+        if (w === state.cssWidth && h === state.cssHeight) return;
+
+        // Snapshot existing artwork before resizing
+        let snapshot = null;
+        if (state.cssWidth > 0 && state.cssHeight > 0) {
+          snapshot = document.createElement('canvas');
+          snapshot.width = drawCanvas.width;
+          snapshot.height = drawCanvas.height;
+          snapshot.getContext('2d').drawImage(drawCanvas, 0, 0);
+        }
+
+        state.cssWidth = w;
+        state.cssHeight = h;
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        paperFrame.style.width = `${w}px`;
+        paperFrame.style.height = `${h}px`;
+
+        renderPaperTexture(w, h, state.dpr);
+
+        drawCanvas.width = Math.floor(w * state.dpr);
+        drawCanvas.height = Math.floor(h * state.dpr);
+        drawCtx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+
+        if (snapshot) {
+          // Redraw preserved artwork centered and scaled cleanly without distortion
+          const scale = Math.min(w / (snapshot.width / state.dpr), h / (snapshot.height / state.dpr));
+          const drawW = (snapshot.width / state.dpr) * scale;
+          const drawH = (snapshot.height / state.dpr) * scale;
+          const offsetX = (w - drawW) * 0.5;
+          const offsetY = (h - drawH) * 0.5;
+          drawCtx.drawImage(snapshot, offsetX, offsetY, drawW, drawH);
+        } else {
+          // Push initial clean blank state to history
+          pushHistory();
+        }
+      }
+
+      // =========================================================================
+      // 6. UNDO / REDO HISTORY STACK
+      // =========================================================================
+      function updateHistoryButtons() {
+        undoBtn.disabled = state.historyIndex <= 0;
+        redoBtn.disabled = state.historyIndex >= state.history.length - 1;
+      }
+
+      function pushHistory() {
+        try {
+          const snapshot = drawCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height);
+          // Discard any redo branches
+          if (state.historyIndex < state.history.length - 1) {
+            state.history = state.history.slice(0, state.historyIndex + 1);
+          }
+          state.history.push(snapshot);
+          if (state.history.length > state.maxHistory) {
+            state.history.shift();
+          } else {
+            state.historyIndex++;
+          }
+          updateHistoryButtons();
+        } catch (err) {
+          console.error('History snapshot error:', err);
+        }
+      }
+
+      function restoreHistory(index) {
+        if (index < 0 || index >= state.history.length) return;
+        state.historyIndex = index;
+        drawCtx.save();
+        drawCtx.setTransform(1, 0, 0, 1, 0, 0);
+        drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        drawCtx.putImageData(state.history[index], 0, 0);
+        drawCtx.restore();
+        updateHistoryButtons();
+      }
+
+      function undo() {
+        if (state.historyIndex > 0) {
+          restoreHistory(state.historyIndex - 1);
+        }
+      }
+
+      function redo() {
+        if (state.historyIndex < state.history.length - 1) {
+          restoreHistory(state.historyIndex + 1);
+        }
+      }
+
+      function clearCanvas() {
+        drawCtx.save();
+        drawCtx.setTransform(1, 0, 0, 1, 0, 0);
+        drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        drawCtx.restore();
+        pushHistory();
+        showToast('Canvas cleared');
+      }
+
+      // =========================================================================
+      // 7. TACTILE BRUSH ENGINE
+      // =========================================================================
+
+      // 7A. Graphite / Charcoal Pencil
+      function drawPencilSegment(p0, p1, velocity, pressure = 1) {
+        const size = currentSize() * pressure;
+        const { r, g, b } = hexToRgb(state.color);
+        const dist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+        const steps = Math.max(1, Math.ceil(dist / 1.1));
+        const speedFactor = clamp(1 - velocity * 0.16, 0.55, 1.05);
+        const radius = (size * 0.5) * speedFactor;
+
+        drawCtx.save();
+        drawCtx.globalCompositeOperation = 'source-over';
+
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const x = p0.x + (p1.x - p0.x) * t;
+          const y = p0.y + (p1.y - p0.y) * t;
+
+          // Multi-strand graphite grain micro-dabs
+          const grainCount = Math.max(4, Math.floor(size * 1.45));
+          for (let gIdx = 0; gIdx < grainCount; gIdx++) {
+            const angle = Math.random() * Math.PI * 2;
+            const spread = Math.pow(Math.random(), 0.72) * radius;
+            const gx = x + Math.cos(angle) * spread;
+            const gy = y + Math.sin(angle) * spread;
+
+            // Paper tooth modulation
+            const tooth = (Math.sin(gx * 0.85) * Math.cos(gy * 0.85) + 1) * 0.5;
+            const alpha = (0.08 + tooth * 0.22) * speedFactor;
+            const dabSize = 0.65 + Math.random() * 1.15;
+
+            drawCtx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+            drawCtx.fillRect(gx, gy, dabSize, dabSize);
+          }
+        }
+        drawCtx.restore();
+      }
+
+      // 7B. Painterly Acrylic / Gouache Bristle Brush
+      function drawBrushSegment(p0, p1, velocity, pressure = 1) {
+        const size = currentSize() * pressure;
+        const { r, g, b } = hexToRgb(state.color);
+        const dx = p1.x - p0.x;
+        const dy = p1.y - p0.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 0.2) return;
+
+        const angle = Math.atan2(dy, dx);
+        const perpX = -Math.sin(angle);
+        const perpY = Math.cos(angle);
+
+        // Organic dry-edge feel as stroke gets longer or faster
+        const dryFactor = clamp(1 - (state.strokeDistance / 1800) * 0.22 - velocity * 0.08, 0.58, 1);
+        const bristleCount = Math.max(10, Math.floor(size * 1.15));
+
+        drawCtx.save();
+        drawCtx.globalCompositeOperation = 'source-over';
+        drawCtx.lineCap = 'round';
+        drawCtx.lineJoin = 'round';
+
+        for (let i = 0; i < bristleCount; i++) {
+          // Normalized offset from -0.5 to 0.5 across brush width
+          const norm = (i / (bristleCount - 1)) - 0.5;
+          const jitter = (Math.random() - 0.5) * (size * 0.06);
+          const offset = norm * size + jitter;
+
+          // Edge bristles skip occasionally for organic dry-brush texture
+          const edgeDist = Math.abs(norm) * 2;
+          if (edgeDist > 0.72 && Math.random() > dryFactor) continue;
+
+          // Subtle tonal variation per bristle
+          const shade = Math.round((Math.sin(i * 1.7) * 14) + (Math.random() - 0.5) * 10);
+          const br = clamp(r + shade, 0, 255);
+          const bg = clamp(g + shade, 0, 255);
+          const bb = clamp(b + shade, 0, 255);
+          const alpha = clamp((0.86 - edgeDist * 0.28) * dryFactor, 0.28, 0.94);
+
+          drawCtx.strokeStyle = `rgba(${br}, ${bg}, ${bb}, ${alpha.toFixed(3)})`;
+          drawCtx.lineWidth = Math.max(1.2, (size / bristleCount) * (1.75 + Math.random() * 0.6));
+
+          drawCtx.beginPath();
+          drawCtx.moveTo(p0.x + perpX * offset, p0.y + perpY * offset);
+          drawCtx.lineTo(p1.x + perpX * offset, p1.y + perpY * offset);
+          drawCtx.stroke();
+        }
+
+        drawCtx.restore();
+      }
+
+      // 7C. Translucent Wet Watercolour Wash
+      function drawWatercolorDab(x, y, radius, rgb) {
+        const { r, g, b } = rgb;
+
+        drawCtx.save();
+        drawCtx.globalCompositeOperation = 'source-over';
+
+        // Irregular organic wet polygon wash
+        const vertices = 11;
+        drawCtx.beginPath();
+        for (let i = 0; i <= vertices; i++) {
+          const theta = (i / vertices) * Math.PI * 2;
+          const wobble = 0.76 + Math.random() * 0.44;
+          const vx = x + Math.cos(theta) * radius * wobble;
+          const vy = y + Math.sin(theta) * radius * wobble;
+          if (i === 0) drawCtx.moveTo(vx, vy);
+          else drawCtx.lineTo(vx, vy);
+        }
+        drawCtx.closePath();
+
+        // Soft feathered center with subtle pigment pooling toward edge
+        const grad = drawCtx.createRadialGradient(x, y, radius * 0.1, x, y, radius * 1.15);
+        grad.addColorStop(0,    `rgba(${r}, ${g}, ${b}, 0.032)`);
+        grad.addColorStop(0.68, `rgba(${r}, ${g}, ${b}, 0.048)`);
+        grad.addColorStop(0.92, `rgba(${r}, ${g}, ${b}, 0.068)`);
+        grad.addColorStop(1,    `rgba(${r}, ${g}, ${b}, 0)`);
+
+        drawCtx.fillStyle = grad;
+        drawCtx.fill();
+
+        // Delicate pigment edge ring
+        drawCtx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.025)`;
+        drawCtx.lineWidth = 1.2;
+        drawCtx.stroke();
+
+        drawCtx.restore();
+      }
+
+      function drawWatercolorSegment(p0, p1, pressure = 1) {
+        const size = currentSize() * pressure;
+        const rgb = hexToRgb(state.color);
+        const dist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+        const stepSize = Math.max(3, size * 0.22);
+        const steps = Math.max(1, Math.ceil(dist / stepSize));
+
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const x = p0.x + (p1.x - p0.x) * t + (Math.random() - 0.5) * size * 0.18;
+          const y = p0.y + (p1.y - p0.y) * t + (Math.random() - 0.5) * size * 0.18;
+          const radius = size * (0.55 + Math.random() * 0.35);
+          drawWatercolorDab(x, y, radius, rgb);
+        }
+      }
+
+      // 7D. Smooth Destination-Out Eraser (preserves paper layer underneath)
+      function drawEraserSegment(p0, p1) {
+        const size = currentSize();
+        drawCtx.save();
+        drawCtx.globalCompositeOperation = 'destination-out';
+        drawCtx.lineCap = 'round';
+        drawCtx.lineJoin = 'round';
+        drawCtx.strokeStyle = 'rgba(0,0,0,1)';
+        drawCtx.lineWidth = size;
+        drawCtx.beginPath();
+        drawCtx.moveTo(p0.x, p0.y);
+        drawCtx.lineTo(p1.x, p1.y);
+        drawCtx.stroke();
+        drawCtx.restore();
+      }
+
+      // =========================================================================
+      // 8. POINTER & TOUCH INPUT HANDLING
+      // =========================================================================
+      function getCanvasPoint(e) {
+        const rect = drawCanvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+        };
+      }
+
+      function getPressureFactor(e) {
+        // Gracefully apply stylus pressure when available; keep finger/mouse consistent
+        if (e.pointerType === 'pen' && typeof e.pressure === 'number' && e.pressure > 0) {
+          return clamp(0.45 + e.pressure * 0.9, 0.45, 1.35);
+        }
+        return 1;
+      }
+
+      function handlePointerDown(e) {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        closeAllPopovers();
+
+        drawCanvas.setPointerCapture(e.pointerId);
+        state.isDrawing = true;
+        const pt = getCanvasPoint(e);
+        const pressure = getPressureFactor(e);
+        state.lastPoint = pt;
+        state.lastTime = performance.now();
+        state.strokeDistance = 0;
+
+        // Initial dab on press so single clicks leave a tactile mark
+        if (state.tool === 'pencil') {
+          drawPencilSegment(pt, { x: pt.x + 0.3, y: pt.y + 0.3 }, 0, pressure);
+        } else if (state.tool === 'brush') {
+          drawBrushSegment(pt, { x: pt.x + 0.6, y: pt.y + 0.6 }, 0, pressure);
+        } else if (state.tool === 'watercolor') {
+          drawWatercolorSegment(pt, pt, pressure);
+        } else if (state.tool === 'eraser') {
+          drawEraserSegment(pt, { x: pt.x + 0.2, y: pt.y + 0.2 });
+        }
+      }
+
+      function handlePointerMove(e) {
+        // Update custom brush cursor ring
+        if (e.pointerType === 'mouse') {
+          updateBrushCursorPosition(e.clientX, e.clientY);
+        }
+
+        if (!state.isDrawing || !state.lastPoint) return;
+
+        const pt = getCanvasPoint(e);
+        const now = performance.now();
+        const dt = Math.max(1, now - state.lastTime);
+        const dist = Math.hypot(pt.x - state.lastPoint.x, pt.y - state.lastPoint.y);
+        const velocity = dist / dt;
+        const pressure = getPressureFactor(e);
+
+        state.strokeDistance += dist;
+
+        if (state.tool === 'pencil') {
+          drawPencilSegment(state.lastPoint, pt, velocity, pressure);
+        } else if (state.tool === 'brush') {
+          drawBrushSegment(state.lastPoint, pt, velocity, pressure);
+        } else if (state.tool === 'watercolor') {
+          drawWatercolorSegment(state.lastPoint, pt, pressure);
+        } else if (state.tool === 'eraser') {
+          drawEraserSegment(state.lastPoint, pt);
+        }
+
+        state.lastPoint = pt;
+        state.lastTime = now;
+      }
+
+      function handlePointerUp(e) {
+        if (!state.isDrawing) return;
+        state.isDrawing = false;
+        state.lastPoint = null;
+        try {
+          drawCanvas.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+        pushHistory();
+      }
+
+      drawCanvas.addEventListener('pointerdown', handlePointerDown);
+      drawCanvas.addEventListener('pointermove', handlePointerMove);
+      drawCanvas.addEventListener('pointerup', handlePointerUp);
+      drawCanvas.addEventListener('pointercancel', handlePointerUp);
+
+      // Custom Brush Cursor Visibility
+      function updateBrushCursorSize() {
+        const size = Math.max(6, currentSize());
+        brushCursor.style.width = `${size}px`;
+        brushCursor.style.height = `${size}px`;
+      }
+
+      function updateBrushCursorPosition(x, y) {
+        brushCursor.style.left = `${x}px`;
+        brushCursor.style.top = `${y}px`;
+      }
+
+      paperFrame.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') {
+          updateBrushCursorSize();
+          updateBrushCursorPosition(e.clientX, e.clientY);
+          brushCursor.style.opacity = '1';
+        }
+      });
+
+      paperFrame.addEventListener('pointerleave', () => {
+        brushCursor.style.opacity = '0';
+      });
+
+      // =========================================================================
+      // 9. UI CONTROLS, POPOVERS & PALETTE
+      // =========================================================================
+      function buildPalette() {
+        swatchGrid.innerHTML = '';
+        PALETTE.forEach(({ name, hex }) => {
+          const btn = document.createElement('button');
+          btn.className = 'swatch-btn' + (hex.toLowerCase() === state.color.toLowerCase() ? ' selected' : '');
+          btn.style.backgroundColor = hex;
+          btn.title = name;
+          btn.setAttribute('aria-label', name);
+          btn.addEventListener('click', () => {
+            setColor(hex);
+            closeAllPopovers();
+          });
+          swatchGrid.appendChild(btn);
+        });
+      }
+
+      function setColor(hex) {
+        state.color = hex;
+        activeColorDot.style.backgroundColor = hex;
+        sizePreviewDot.style.backgroundColor = hex;
+        sizePreviewDotDesktop.style.backgroundColor = hex;
+        customColorInput.value = hex;
+        customColorHex.textContent = hex;
+
+        // If user picks a color while on eraser, smoothly switch back to pencil
+        if (state.tool === 'eraser') {
+          setTool('pencil');
+        }
+
+        // Update selected ring in palette
+        Array.from(swatchGrid.children).forEach((btn, idx) => {
+          const isMatch = PALETTE[idx].hex.toLowerCase() === hex.toLowerCase();
+          btn.classList.toggle('selected', isMatch);
+        });
+      }
+
+      function setSize(val) {
+        const clamped = clamp(Math.round(val), 2, 64);
+        state.sizes[state.tool] = clamped;
+        sizeSlider.value = clamped;
+        sizeSliderDesktop.value = clamped;
+        sizeValueLabel.textContent = `${clamped}px`;
+
+        const previewPx = clamp(clamped * 0.65, 4, 40);
+        sizePreviewDot.style.width = `${previewPx}px`;
+        sizePreviewDot.style.height = `${previewPx}px`;
+
+        const desktopPreviewPx = clamp(clamped * 0.36, 4, 22);
+        sizePreviewDotDesktop.style.width = `${desktopPreviewPx}px`;
+        sizePreviewDotDesktop.style.height = `${desktopPreviewPx}px`;
+
+        const iconPx = clamp(4 + (clamped / 64) * 11, 4, 15);
+        sizeIconDot.style.width = `${iconPx}px`;
+        sizeIconDot.style.height = `${iconPx}px`;
+
+        updateBrushCursorSize();
+      }
+
+      function setTool(toolName) {
+        state.tool = toolName;
+        toolButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tool === toolName);
+        });
+        // Sync size slider & preview to this tool's remembered size
+        setSize(state.sizes[toolName]);
+      }
+
+      function closeAllPopovers() {
+        colorPopover.classList.remove('open');
+        sizePopover.classList.remove('open');
+        colorTrigger.setAttribute('aria-expanded', 'false');
+        sizeTrigger.setAttribute('aria-expanded', 'false');
+      }
+
+      function togglePopover(popover, trigger) {
+        const isOpen = popover.classList.contains('open');
+        closeAllPopovers();
+        if (!isOpen) {
+          popover.classList.add('open');
+          trigger.setAttribute('aria-expanded', 'true');
+        }
+      }
+
+      // Wire up dock buttons
+      toolButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setTool(btn.dataset.tool);
+          closeAllPopovers();
+        });
+      });
+
+      colorTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePopover(colorPopover, colorTrigger);
+      });
+
+      sizeTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePopover(sizePopover, sizeTrigger);
+      });
+
+      colorPopover.addEventListener('click', (e) => e.stopPropagation());
+      sizePopover.addEventListener('click', (e) => e.stopPropagation());
+
+      customColorInput.addEventListener('input', (e) => {
+        setColor(e.target.value);
+      });
+
+      sizeSlider.addEventListener('input', (e) => {
+        setSize(Number(e.target.value));
+      });
+
+      sizeSliderDesktop.addEventListener('input', (e) => {
+        setSize(Number(e.target.value));
+      });
+
+      undoBtn.addEventListener('click', () => {
+        closeAllPopovers();
+        undo();
+      });
+
+      redoBtn.addEventListener('click', () => {
+        closeAllPopovers();
+        redo();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        closeAllPopovers();
+        clearCanvas();
+      });
+
+      // =========================================================================
+      // 10. SAVE COMPOSITED ARTWORK (PAPER + MULTIPLIED DRAWING)
+      // =========================================================================
+      function saveArtwork() {
+        closeAllPopovers();
+        try {
+          const exportCanvas = document.createElement('canvas');
+          exportCanvas.width = paperCanvas.width;
+          exportCanvas.height = paperCanvas.height;
+          const ctx = exportCanvas.getContext('2d');
+
+          // 1. Draw handmade paper base
+          ctx.drawImage(paperCanvas, 0, 0);
+
+          // 2. Composite artwork with multiply blend
+          ctx.globalCompositeOperation = 'multiply';
+          ctx.drawImage(drawCanvas, 0, 0);
+
+          const link = document.createElement('a');
+          const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+          link.download = `make-a-mess-${timestamp}.png`;
+          link.href = exportCanvas.toDataURL('image/png');
+          link.click();
+
+          showToast('Artwork saved as PNG');
+        } catch (err) {
+          console.error('Save failed:', err);
+          showToast('Unable to save artwork');
+        }
+      }
+
+      saveBtn.addEventListener('click', saveArtwork);
+
+      // =========================================================================
+      // 11. KEYBOARD SHORTCUTS
+      // =========================================================================
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+
+        const mod = e.metaKey || e.ctrlKey;
+        if (mod && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) redo();
+          else undo();
+          return;
+        }
+
+        if (e.key === '1') setTool('pencil');
+        else if (e.key === '2') setTool('brush');
+        else if (e.key === '3') setTool('watercolor');
+        else if (e.key === '4') setTool('eraser');
+        else if (e.key === '[') setSize(currentSize() - 3);
+        else if (e.key === ']') setSize(currentSize() + 3);
+        else if (e.key === 'Escape') closeAllPopovers();
+      });
+
+      // =========================================================================
+      // 12. INITIALIZATION
+      // =========================================================================
+      buildPalette();
+      setColor('#363636');
+      setTool('pencil');
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('orientationchange', () => {
+        setTimeout(resizeCanvas, 120);
+      });
+      window.addEventListener('load', () => {
+        resizeCanvas();
+      });
+      // Immediate sizing on script execution
+      resizeCanvas();
+    })();
+  </script>
+</body>
+</html>
